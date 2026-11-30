@@ -6,8 +6,8 @@ require __DIR__ . '/../src/inclusions/entete.php';
     <section class="hero">
         <p class="eyebrow">VIE DU CAMPUS</p>
         <h1>Les activités du campus</h1>
-        <p class="lead">la corde aux cou pour tous les traitres.</p>
-		<p>Les inscriptions aux nouveaux ateliers ouvriront la semaine prochaine !</p>
+        <p class="lead">Bienvenue dans le projet aux Sevranais</p>
+        <p>Bienvenue sur le portail du campus : découvrez les prochains ateliers et événements ouverts aux étudiants.</p>
         <a class="btn btn-primary" href="activites.php">Consulter le catalogue</a>
     </section>
 </main>
