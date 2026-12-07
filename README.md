@@ -1,7 +1,6 @@
 gassama Mahamadou
 nkanga Abraham
 
-Bts Slam
 
 
 
@@ -71,3 +70,20 @@ Git se lance à la racine de `campus-activites`. Si vous poursuivez dans le dép
 
 
 
+## Mise en place de la base de données
+
+Pour installer ou reconstruire la base de données du projet sur un nouveau poste, il faut importer les scripts SQL dans cet ordre précis depuis phpMyAdmin :
+
+1. Créer la base et importer `sql/01_activite.sql`** : ce premier fichier crée la table `activite` de départ et insère les premières activités du campus.
+2. Importer `sql/02_evolution.sql`** : ce second script fait évoluer la base vers le modèle complet sans effacer les activités déjà présentes.
+
+### Comment les activités initiales sont rattachées
+
+Les activités de la première étape n'avaient ni catégorie ni créateur. Pour éviter qu'elles ne se retrouvent sans lien au moment d'activer les clés étrangères, le script `02_evolution.sql` procède étape par étape :
+
+- Il crée d'abord les tables `categorie`, `compte` et `inscription`, puis ajoute 4 catégories de départ ainsi qu'un compte organisateur par défaut (`organisateur@campus.fr` / mot de passe : `password`).
+- Il ajoute ensuite les colonnes `etat`, `id_categorie` et `id_organisateur` sur la table `activite`.
+- Il met à jour chaque activité existante pour la relier à sa catégorie (par exemple *Atelier* ou *Numérique & Code*) et lui attribue le compte organisateur n°1.
+- Une fois toutes les activités rattachées, il active les contraintes de clés étrangères pour verrouiller les liens entre les tables.
+
+Le dictionnaire des données, le MCD et le modèle relationnel sont rangés dans le dossier `docs/`.
