@@ -9,7 +9,7 @@ require_once __DIR__ . '/../src/bdd/connexion.php';
 $pdo = connecterBase();
 
 $id_activite = (int)($_GET['id'] ?? 0);
-$req = $pdo->prepare('SELECT * FROM activite WHERE id_activite = :id');
+$req = $pdo->prepare('SELECT * FROM activite WHERE id = :id');
 $req->execute(['id' => $id_activite]);
 $act = $req->fetch(PDO::FETCH_ASSOC);
 
@@ -29,7 +29,7 @@ require __DIR__ . '/../src/inclusions/entete.php';
         <h1 class="mb-4">Modifier l'activité</h1>
 
         <form action="../src/traitement/traitement_modifier_activite.php" method="post" class="card p-4 shadow-sm">
-            <input type="hidden" name="id_activite" value="<?= (int)$act['id_activite'] ?>">
+            <input type="hidden" name="id_activite" value="<?= (int)$act['id'] ?>">
 
             <div class="mb-3">
                 <label for="titre" class="form-label">Titre :</label>
@@ -64,7 +64,7 @@ require __DIR__ . '/../src/inclusions/entete.php';
 
             <div class="mb-3">
                 <label for="capacite_max" class="form-label">Nombre de places maximum :</label>
-                <input type="number" id="capacite_max" name="capacite_max" class="form-control" min="1" value="<?= (int)$act['capacite_max'] ?>" required>
+                <input type="number" id="capacite_max" name="capacite_max" class="form-control" min="1" value="<?= (int)$act['capacite'] ?>" required>
             </div>
 
             <button type="submit" class="btn btn-warning w-100">Enregistrer les modifications</button>

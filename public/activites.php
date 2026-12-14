@@ -38,8 +38,8 @@ require __DIR__ . '/../src/inclusions/entete.php';
                                 <?= htmlspecialchars($act['lieu']) ?> — <?= date('d/m/Y à H:i', strtotime($act['date_activite'])) ?>
                             </p>
                             <p><?= htmlspecialchars($act['description']) ?></p>
-                            <p class="text-muted small mt-auto">Capacité : <?= (int)$act['capacite_max'] ?> places</p>
-                            <a href="activite.php?id=<?= (int)$act['id_activite'] ?>" class="btn btn-primary w-100">Voir le détail</a>
+                            <p class="text-muted small mt-auto">Capacité : <?= (int)$act['capacite'] ?> places</p>
+                            <a href="activite.php?id=<?= (int)$act['id'] ?>" class="btn btn-primary w-100">Voir le détail</a>
                         </div>
                     </div>
                 </div>

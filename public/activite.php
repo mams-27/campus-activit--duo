@@ -6,7 +6,7 @@ $id_activite = (int)($_GET['id'] ?? 0);
 $sql = 'SELECT a.*, c.libelle AS categorie
         FROM activite a
         JOIN categorie c ON a.id_categorie = c.id_categorie
-        WHERE a.id_activite = :id';
+        WHERE a.id = :id';
 $req = $pdo->prepare($sql);
 $req->execute(['id' => $id_activite]);
 $act = $req->fetch(PDO::FETCH_ASSOC);
@@ -17,7 +17,7 @@ if (!$act) {
 }
 
 $reqInscrits = $pdo->prepare(
-    'SELECT co.id_compte, co.nom, co.prenom
+        'SELECT co.id_compte, co.nom, co.prenom
      FROM inscription i
      JOIN compte co ON i.id_compte = co.id_compte
      WHERE i.id_activite = :id
@@ -39,7 +39,7 @@ if ($estConnecte) {
         }
     }
 }
-$placesRestantes = (int)$act['capacite_max'] - count($inscrits);
+$placesRestantes = (int)$act['capacite'] - count($inscrits);
 ?>
 
     <main class="container py-5" style="max-width: 750px;">
@@ -54,9 +54,9 @@ $placesRestantes = (int)$act['capacite_max'] - count($inscrits);
 
                 <?php if ($estConnecte) : ?>
                     <div class="d-flex gap-2">
-                        <a href="modifier_activite.php?id=<?= (int)$act['id_activite'] ?>" class="btn btn-outline-warning btn-sm">Modifier</a>
+                        <a href="modifier_activite.php?id=<?= (int)$act['id'] ?>" class="btn btn-outline-warning btn-sm">Modifier</a>
                         <form action="../src/traitement/traitement_supprimer_activite.php" method="post" onsubmit="return confirm('Supprimer définitivement cette activité ?');">
-                            <input type="hidden" name="id_activite" value="<?= (int)$act['id_activite'] ?>">
+                            <input type="hidden" name="id_activite" value="<?= (int)$act['id'] ?>">
                             <button type="submit" class="btn btn-outline-danger btn-sm">Supprimer</button>
                         </form>
                     </div>
@@ -67,7 +67,7 @@ $placesRestantes = (int)$act['capacite_max'] - count($inscrits);
                 <?= htmlspecialchars($act['lieu']) ?> — <?= date('d/m/Y à H:i', strtotime($act['date_activite'])) ?>
             </p>
             <p><?= nl2br(htmlspecialchars($act['description'])) ?></p>
-            <p class="fw-semibold">Places disponibles : <?= max(0, $placesRestantes) ?> / <?= (int)$act['capacite_max'] ?></p>
+            <p class="fw-semibold">Places disponibles : <?= max(0, $placesRestantes) ?> / <?= (int)$act['capacite'] ?></p>
 
             <?php if (!$estConnecte) : ?>
                 <a href="connexion.php" class="btn btn-primary">Connectez-vous pour vous inscrire</a>
@@ -77,7 +77,7 @@ $placesRestantes = (int)$act['capacite_max'] - count($inscrits);
                 <div class="alert alert-warning mb-0">Cette activité est complète.</div>
             <?php else : ?>
                 <form action="../src/traitement/traitement_inscription_activite.php" method="post">
-                    <input type="hidden" name="id_activite" value="<?= (int)$act['id_activite'] ?>">
+                    <input type="hidden" name="id_activite" value="<?= (int)$act['id'] ?>">
                     <button type="submit" class="btn btn-primary">S'inscrire à cette activité</button>
                 </form>
             <?php endif; ?>

@@ -13,19 +13,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $description = trim($_POST['description'] ?? '');
     $date_activite = $_POST['date_activite'] ?? '';
     $lieu = trim($_POST['lieu'] ?? '');
-    $capacite_max = (int)($_POST['capacite_max'] ?? 0);
+    $capacite = (int)($_POST['capacite_max'] ?? 0);
     $id_categorie = (int)($_POST['id_categorie'] ?? 0);
 
-    if ($titre !== '' && $description !== '' && $date_activite !== '' && $lieu !== '' && $capacite_max > 0 && $id_categorie > 0) {
-        $sql = 'INSERT INTO activite (titre, description, date_activite, lieu, capacite_max, id_categorie)
-                VALUES (:titre, :description, :date_activite, :lieu, :capacite_max, :id_categorie)';
+    if ($titre !== '' && $description !== '' && $date_activite !== '' && $lieu !== '' && $capacite > 0 && $id_categorie > 0) {
+        $sql = 'INSERT INTO activite (titre, description, date_activite, lieu, capacite, id_categorie)
+                VALUES (:titre, :description, :date_activite, :lieu, :capacite, :id_categorie)';
         $req = $pdo->prepare($sql);
         $req->execute([
             'titre' => $titre,
             'description' => $description,
             'date_activite' => $date_activite,
             'lieu' => $lieu,
-            'capacite_max' => $capacite_max,
+            'capacite' => $capacite,
             'id_categorie' => $id_categorie
         ]);
 
