@@ -1,1 +1,0 @@
-<?php require __DIR__ . '/../../src/traitement/traitement_inscription.php';
