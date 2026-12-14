@@ -1,92 +1,87 @@
 <?php
-$titrePage = 'Détail de l\'activité';
-
 require_once __DIR__ . '/../src/bdd/connexion.php';
+$pdo = connecterBase();
+
+$id_activite = (int)($_GET['id'] ?? 0);
+$sql = 'SELECT a.*, c.libelle AS categorie
+        FROM activite a
+        JOIN categorie c ON a.id_categorie = c.id_categorie
+        WHERE a.id_activite = :id';
+$req = $pdo->prepare($sql);
+$req->execute(['id' => $id_activite]);
+$act = $req->fetch(PDO::FETCH_ASSOC);
+
+if (!$act) {
+    header('Location: activites.php', true, 302);
+    exit();
+}
+
+$reqInscrits = $pdo->prepare(
+    'SELECT co.id_compte, co.nom, co.prenom
+     FROM inscription i
+     JOIN compte co ON i.id_compte = co.id_compte
+     WHERE i.id_activite = :id
+     ORDER BY i.date_inscription ASC'
+);
+$reqInscrits->execute(['id' => $id_activite]);
+$inscrits = $reqInscrits->fetchAll(PDO::FETCH_ASSOC);
+
+$titrePage = $act['titre'];
 require __DIR__ . '/../src/inclusions/entete.php';
 
-$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-$activite = null;
-$erreur = null;
+$estConnecte = isset($_SESSION['id_compte']);
 $dejaInscrit = false;
-
-if ($id === false || $id === null || $id <= 0) {
-    $erreur = "L'identifiant de l'activité est invalide.";
-} else {
-    $pdo = connecterBase();
-    $requete = $pdo->prepare(
-            'SELECT a.id, a.titre, a.description, a.date_activite, a.lieu, a.capacite, a.etat,
-                c.libelle AS categorie_libelle,
-                (SELECT COUNT(*) FROM inscription i WHERE i.id_activite = a.id) AS nb_inscrits
-         FROM activite a
-         INNER JOIN categorie c ON a.id_categorie = c.id_categorie
-         WHERE a.id = :id'
-    );
-    $requete->execute(['id' => $id]);
-    $activite = $requete->fetch(PDO::FETCH_ASSOC);
-
-    if (!$activite) {
-        $erreur = "Aucune activité ne correspond à cet identifiant.";
-    } else {
-        $titrePage = $activite['titre'];
-        if (isset($_SESSION['id_compte'])) {
-            $verif = $pdo->prepare('SELECT 1 FROM inscription WHERE id_compte = :id_compte AND id_activite = :id_activite');
-            $verif->execute([
-                    'id_compte' => $_SESSION['id_compte'],
-                    'id_activite' => $id
-            ]);
-            $dejaInscrit = (bool) $verif->fetch();
+if ($estConnecte) {
+    foreach ($inscrits as $ins) {
+        if ((int)$ins['id_compte'] === (int)$_SESSION['id_compte']) {
+            $dejaInscrit = true;
+            break;
         }
     }
 }
+$placesRestantes = (int)$act['capacite_max'] - count($inscrits);
 ?>
 
-    <main class="container py-5">
-        <div class="mb-4">
-            <a href="activites.php" class="btn btn-outline-secondary btn-sm">← Retour au catalogue</a>
-        </div>
+    <main class="container py-5" style="max-width: 750px;">
+        <a href="activites.php" class="text-decoration-none">&larr; Retour au catalogue</a>
 
-        <?php if (isset($_GET['inscrit'])) : ?>
-            <div class="alert alert-success">Votre inscription à cette activité est confirmée !</div>
-        <?php elseif (isset($_GET['erreur'])) : ?>
-            <div class="alert alert-danger">Impossible de valider l'inscription (activité complète, annulée ou déjà inscrit).</div>
-        <?php endif; ?>
-
-        <?php if ($erreur !== null) : ?>
-            <div class="alert alert-warning"><?= htmlspecialchars($erreur) ?></div>
-        <?php else : ?>
-            <?php $placesRestantes = max(0, (int) $activite['capacite'] - (int) $activite['nb_inscrits']); ?>
-            <article class="card shadow-sm">
-                <div class="card-body p-4">
-                    <p class="eyebrow mb-1"><?= htmlspecialchars($activite['categorie_libelle']) ?></p>
-                    <h1 class="mb-3"><?= htmlspecialchars($activite['titre']) ?></h1>
-
-                    <ul class="list-unstyled text-muted mb-4">
-                        <li><strong>Date et heure :</strong> <?= htmlspecialchars(date('d/m/Y à H:i', strtotime($activite['date_activite']))) ?></li>
-                        <li><strong>Lieu :</strong> <?= htmlspecialchars($activite['lieu']) ?></li>
-                        <li><strong>Places restantes :</strong> <?= $placesRestantes ?> / <?= (int) $activite['capacite'] ?></li>
-                    </ul>
-
-                    <h2 class="h5">Présentation</h2>
-                    <p class="mb-4"><?= nl2br(htmlspecialchars($activite['description'])) ?></p>
-
-                    <?php if (!isset($_SESSION['id_compte'])) : ?>
-                        <a href="connexion.php?erreur=connexion_requise" class="btn btn-primary">Se connecter pour s'inscrire</a>
-                    <?php elseif ($dejaInscrit) : ?>
-                        <span class="badge bg-success fs-6">Vous êtes déjà inscrit</span>
-                        <a href="mes_inscriptions.php" class="btn btn-outline-primary btn-sm ms-2">Voir mes inscriptions</a>
-                    <?php elseif ($activite['etat'] === 'annulee') : ?>
-                        <span class="badge bg-danger fs-6">Activité annulée</span>
-                    <?php elseif ($placesRestantes === 0) : ?>
-                        <span class="badge bg-secondary fs-6">Complet</span>
-                    <?php else : ?>
-                        <form action="../src/traitement/traitement_inscription_activite.php" method="post">
-                            <input type="hidden" name="id_activite" value="<?= (int) $activite['id'] ?>">
-                            <button type="submit" class="btn btn-success">S'inscrire à cette activité</button>
-                        </form>
-                    <?php endif; ?>
+        <div class="card shadow-sm p-4 mt-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="badge bg-secondary mb-2"><?= htmlspecialchars($act['categorie']) ?></span>
+                    <h1 class="h3"><?= htmlspecialchars($act['titre']) ?></h1>
                 </div>
-            </article>
-        <?php endif; ?>
+
+                <?php if ($estConnecte) : ?>
+                    <div class="d-flex gap-2">
+                        <a href="modifier_activite.php?id=<?= (int)$act['id_activite'] ?>" class="btn btn-outline-warning btn-sm">Modifier</a>
+                        <form action="../src/traitement/traitement_supprimer_activite.php" method="post" onsubmit="return confirm('Supprimer définitivement cette activité ?');">
+                            <input type="hidden" name="id_activite" value="<?= (int)$act['id_activite'] ?>">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Supprimer</button>
+                        </form>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <p class="text-muted mt-2">
+                <?= htmlspecialchars($act['lieu']) ?> — <?= date('d/m/Y à H:i', strtotime($act['date_activite'])) ?>
+            </p>
+            <p><?= nl2br(htmlspecialchars($act['description'])) ?></p>
+            <p class="fw-semibold">Places disponibles : <?= max(0, $placesRestantes) ?> / <?= (int)$act['capacite_max'] ?></p>
+
+            <?php if (!$estConnecte) : ?>
+                <a href="connexion.php" class="btn btn-primary">Connectez-vous pour vous inscrire</a>
+            <?php elseif ($dejaInscrit) : ?>
+                <div class="alert alert-success mb-0">Vous êtes déjà inscrit à cette activité.</div>
+            <?php elseif ($placesRestantes <= 0) : ?>
+                <div class="alert alert-warning mb-0">Cette activité est complète.</div>
+            <?php else : ?>
+                <form action="../src/traitement/traitement_inscription_activite.php" method="post">
+                    <input type="hidden" name="id_activite" value="<?= (int)$act['id_activite'] ?>">
+                    <button type="submit" class="btn btn-primary">S'inscrire à cette activité</button>
+                </form>
+            <?php endif; ?>
+        </div>
     </main>
 
 <?php require __DIR__ . '/../src/inclusions/pied.php'; ?>

@@ -8,27 +8,24 @@ if (session_status() === PHP_SESSION_NONE) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($titrePage ?? 'Accueil') ?> | Campus activités</title>
+    <title><?= htmlspecialchars($titrePage ?? 'Campus activités') ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body class="bg-light">
+<body class="bg-light d-flex flex-column min-vh-100">
 
-<header class="bg-white border-bottom">
-    <nav class="navbar container py-3">
+<nav class="navbar navbar-expand-lg bg-white border-bottom py-3">
+    <div class="container">
         <a class="navbar-brand fw-bold" href="index.php">Campus activités</a>
-
-        <div class="d-flex align-items-center gap-3">
+        <div class="ms-auto d-flex align-items-center gap-3">
             <a href="activites.php">Catalogue</a>
-
-            <?php if (isset($_SESSION["id_compte"])) : ?>
+            <?php if (isset($_SESSION['id_compte'])) : ?>
                 <a href="mes_inscriptions.php">Mes inscriptions</a>
-                <a href="mes_activites.php">Mes activités</a>
-                <span class="text-muted small">Bonjour, <?= htmlspecialchars($_SESSION["prenom"]) ?></span>
+                <span class="text-muted">Bonjour, <?= htmlspecialchars($_SESSION['prenom']) ?></span>
                 <a href="deconnexion.php" class="btn btn-outline-danger btn-sm">Déconnexion</a>
             <?php else : ?>
                 <a href="connexion.php">Connexion</a>
                 <a href="inscription.php" class="btn btn-primary btn-sm">Inscription</a>
             <?php endif; ?>
         </div>
-    </nav>
-</header>
+    </div>
+</nav>
